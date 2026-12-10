@@ -453,6 +453,11 @@ class IntParametersAndVariablesRemover(engines.engine.Engine, CompilerMixin):
             )
             if transformed is None:
                 return None
+            if parameter.type.is_int_type() and not transformed.is_int_constant():
+                raise UPProblemDefinitionError(
+                    f"Fluent argument {arg} in {node} is not constant after instantiation: "
+                    "the integer arguments of a fluent cannot contain fluents."
+                )
             if transformed.is_int_constant() and parameter.type.is_int_type():
                 # An index outside the parameter's bounds refers to no fluent.
                 parameter_type = cast(_IntType, parameter.type)
