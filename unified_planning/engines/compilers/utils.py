@@ -16,6 +16,7 @@
 """This module defines different utility functions for the compilers."""
 
 import bidict
+import collections
 import itertools
 from ortools.sat.python import cp_model
 
@@ -1778,10 +1779,41 @@ def guard_conflicting_assignments(
             and value.arg(0) == effect.fluent
         )
 
+    def unfold(effect: Effect) -> List[Effect]:
+        """Replace an effect with forall by its instances over the objects."""
+        if not effect.forall:
+            return [effect]
+        if not all(v.type.is_user_type() for v in effect.forall):
+            raise UPProblemDefinitionError(
+                f"Cannot check whether the effect {effect} in action {action.name} "
+                "conflicts with others, as it quantifies over a non-object type."
+            )
+        substitute = problem.environment.substituter.substitute
+        instances = []
+        for objects in itertools.product(*(problem.objects(v.type) for v in effect.forall)):
+            mapping = {em.VariableExp(v): em.ObjectExp(o) for v, o in zip(effect.forall, objects)}
+            instances.append(
+                Effect(
+                    substitute(effect.fluent, mapping),
+                    substitute(effect.value, mapping),
+                    substitute(effect.condition, mapping),
+                    effect.kind,
+                    (),
+                )
+            )
+        return instances
+
     effects = [
         e
         for e in action.effects
         if not e.fluent.type.is_bool_type() and not e.fluent.type.is_derived_bool_type()
+    ]
+    # Only the effects that share their fluent with another effect can conflict
+    shared = collections.Counter(root(e.fluent).fluent() for e in effects)
+    effects = [
+        instance
+        for e in effects
+        for instance in (unfold(e) if shared[root(e.fluent).fluent()] > 1 else [e])
     ]
     guards = []
     for e1, e2 in itertools.combinations(effects, 2):
@@ -1818,13 +1850,11 @@ def guard_conflicting_assignments(
             same_place = em.TRUE()
         else:
             raise UPProblemDefinitionError(
-                f"Cannot check whether {e1} and {e2} in action {action.name} write "
-                "the same location."
+                f"Cannot check whether {e1} and {e2} in action {action.name} write the same location."
             )
         if e1.forall or e2.forall:
             raise UPProblemDefinitionError(
-                f"Cannot check whether {e1} and {e2} in action {action.name} "
-                "conflict, as one of them has a forall."
+                f"Cannot check whether {e1} and {e2} in action {action.name} conflict, as one of them has a forall."
             )
         conflict = em.And(e1.condition, e2.condition, same_place, different).simplify()
         if conflict.is_false() or not conditions_may_hold_together(
