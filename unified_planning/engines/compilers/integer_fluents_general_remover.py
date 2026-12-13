@@ -578,8 +578,17 @@ class IntegerFluentsGeneralRemover(engines.engine.Engine, CompilerMixin):
         bound_precondition = self._increase_decrease_bound_precondition(
             effect, new_problem
         )
-        if bound_precondition.is_true() or effect.condition.is_true() or effect.forall:
+        if bound_precondition.is_true():
             return bound_precondition
+        guard = bound_precondition
+        if not effect.condition.is_true():
+            condition = self._transform_increase_decrease_condition(
+                effect, problem, new_problem
+            )
+            guard = Or(Not(condition), bound_precondition).simplify()
+        if effect.forall:
+            guard = Forall(guard, *effect.forall).simplify()
+        return guard
         condition = self._transform_increase_decrease_condition(
             effect, problem, new_problem
         )
