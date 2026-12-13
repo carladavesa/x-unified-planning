@@ -514,7 +514,12 @@ class CountRemover(engines.engine.Engine, CompilerMixin):
             self._int_replace_count_with_fluents(problem, arg)
             for arg in expression.args
         ]
-        return em.create_node(expression.node_type, tuple(new_args))
+        payload = (
+            tuple(expression.variables())
+            if expression.is_exists() or expression.is_forall()
+            else None
+        )
+        return em.create_node(expression.node_type, tuple(new_args), payload)
 
     def _int_expand_count(self, problem, count_expr):
         """Expand a single Count expression as a sum of helper fluents."""
@@ -870,6 +875,11 @@ class CountRemover(engines.engine.Engine, CompilerMixin):
                 # Must be same fluent name
                 if effect.fluent.fluent().name != tracked_fluent.fluent().name:
                     continue
+                if effect.forall:
+                    raise UPProblemDefinitionError(
+                        f"With target 'int', an effect with forall cannot update a fluent in a Count argument: {effect}\n"
+                        f"Apply QUANTIFIERS_REMOVING before COUNT_REMOVING."
+                    )
                 binding: Dict[FNode, FNode] = {}
                 equality_conditions = []
                 all_match = True
@@ -958,6 +968,7 @@ class CountRemover(engines.engine.Engine, CompilerMixin):
         new_problem.name = f"{self.name}_{problem.name}"
         new_problem.clear_goals()
         new_problem.clear_axioms()
+        self._count_registry = {}
 
         # Select target-specific transformations
         transform_goal: Callable[[Problem, FNode], FNode]
