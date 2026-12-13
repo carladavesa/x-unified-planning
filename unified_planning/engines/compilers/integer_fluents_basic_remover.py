@@ -291,6 +291,12 @@ class IntegerFluentsBasicRemover(engines.engine.Engine, CompilerMixin):
             return Equals(fluent_ref, allowed_objs[0])
         return Or([Equals(fluent_ref, obj) for obj in allowed_objs])
 
+    def _rebuild(self, expr: FNode, new_args) -> FNode:
+        """Rebuild a node with new arguments, keeping the variables of a quantifier."""
+        em = expr.environment.expression_manager
+        payload = tuple(expr.variables()) if expr.is_exists() or expr.is_forall() else None
+        return em.create_node(expr.node_type, tuple(new_args), payload).simplify()
+
     def _try_simplify_arithmetic(self, expr: FNode) -> FNode:
         """Try to simplify arithmetic expressions to non-arithmetic ones.
 
@@ -307,7 +313,7 @@ class IntegerFluentsBasicRemover(engines.engine.Engine, CompilerMixin):
         if expr.args:
             new_args = [self._try_simplify_arithmetic(a) for a in expr.args]
             if any(new is not old for new, old in zip(new_args, expr.args)):
-                expr = em.create_node(expr.node_type, tuple(new_args)).simplify()
+                expr = self._rebuild(expr, new_args)
 
         # Pattern: X op Y where X or Y involves (+/- 1)
         if expr.is_le() or expr.is_lt():
@@ -422,9 +428,8 @@ class IntegerFluentsBasicRemover(engines.engine.Engine, CompilerMixin):
             return expr
 
         # Anything else: recurse
-        em = new_problem.environment.expression_manager
         new_args = [self._transform_expression(a, new_problem) for a in expr.args]
-        return em.create_node(expr.node_type, tuple(new_args)).simplify()
+        return self._rebuild(expr, new_args)
 
     def _transform_fluent_ref(self, expr: FNode, new_problem: Problem) -> FNode:
         """Transform a reference to an integer fluent to its new form."""
@@ -453,9 +458,8 @@ class IntegerFluentsBasicRemover(engines.engine.Engine, CompilerMixin):
 
         if not (left_is_int or right_is_int):
             # Not an integer equality: recurse
-            em = new_problem.environment.expression_manager
             new_args = [self._transform_expression(a, new_problem) for a in expr.args]
-            return em.create_node(expr.node_type, tuple(new_args)).simplify()
+            return self._rebuild(expr, new_args)
 
         # Both constants: simplify
         if left.is_int_constant() and right.is_int_constant():
