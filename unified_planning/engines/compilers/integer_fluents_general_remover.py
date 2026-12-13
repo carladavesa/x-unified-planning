@@ -64,6 +64,7 @@ from unified_planning.shortcuts import (
     Or,
     Equals,
     Not,
+    Forall,
     FALSE,
     UserType,
     TRUE,
@@ -589,10 +590,6 @@ class IntegerFluentsGeneralRemover(engines.engine.Engine, CompilerMixin):
         if effect.forall:
             guard = Forall(guard, *effect.forall).simplify()
         return guard
-        condition = self._transform_increase_decrease_condition(
-            effect, problem, new_problem
-        )
-        return Or(Not(condition), bound_precondition).simplify()
 
     def _create_precondition_from_variable(
         self, fnode: FNode, value: int, new_problem: Problem
