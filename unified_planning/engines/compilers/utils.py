@@ -1878,6 +1878,18 @@ def merge_increments(
     for effect in action.effects:
         if (effect.is_increase() or effect.is_decrease()) and not effect.forall:
             groups.setdefault(effect.fluent, []).append(effect)
+    updated = collections.Counter(
+        effect.fluent.fluent()
+        for effect in action.effects
+        if effect.is_increase() or effect.is_decrease()
+    )
+    for effect in action.effects:
+        if (effect.is_increase() or effect.is_decrease()) and effect.forall:
+            if updated[effect.fluent.fluent()] > 1:
+                raise UPProblemDefinitionError(
+                    f"Cannot add up the increases and decreases of {effect.fluent.fluent().name} "
+                    f"in action {action.name}: the effect {effect} has a forall."
+                )
     to_merge = {
         fluent: effects
         for fluent, effects in groups.items()
