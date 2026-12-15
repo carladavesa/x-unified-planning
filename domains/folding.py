@@ -90,7 +90,7 @@ class FoldingDomain(Domain):
         self._instances = INSTANCES
 
     def list_instances(self) -> dict[str, dict[str, list]]:
-        return {k: {f"{c} folding": v} for k, (c, v) in self._instances.items()}
+        return {k: {"rows": r, "columns": c} for k, (r, c, _, _) in self._instances.items()}
 
     def get_instance(self, instance: Optional[str] = None) -> tuple[int, int, list[tuple[int, int]], list[tuple[int, int]]]:
         """Return (max_int, counter_values) for the given instance."""

@@ -35,7 +35,7 @@ class DeliveryDomain(Domain):
         self._instances = INSTANCES
 
     def list_instances(self) -> dict[str, dict]:
-        return {k: {"stack": v} for k, v in self._instances.items()}
+        return {k: {} for k in self._instances}
 
     def _parse_pddl(self, filepath: str) -> dict:
         with open(filepath, 'r') as f:
