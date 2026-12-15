@@ -338,9 +338,8 @@ class SetFluentsRemover(engines.engine.Engine, CompilerMixin):
         element = node.args[1]
         set_type = set_expr.type
         assert isinstance(set_type, _SetType), "First arg must be a set"
-        assert set_expr.is_fluent_exp() or set_expr.is_constant(), (
-            "Set expression must be a fluent or a constant"
-        )
+        if not (set_expr.is_fluent_exp() or set_expr.is_constant()):
+            return self._membership(new_problem, set_expr, element)
 
         if set_expr.is_set_constant():
             return self._get_element_membership_expr(set_expr, element, new_problem)
@@ -376,6 +375,41 @@ class SetFluentsRemover(engines.engine.Engine, CompilerMixin):
             new_args = [element] + list(set_expr.args)
         return new_fluent(*new_args)
 
+    def _elements_type(self, *set_exprs: FNode):
+        """Element type of the given set expressions (the empty set has none)."""
+        for set_expr in set_exprs:
+            set_type = set_expr.type
+            assert isinstance(set_type, _SetType)
+            if set_type.elements_type is not None:
+                return set_type.elements_type
+        raise UPProblemDefinitionError(
+            f"Cannot infer the element type of {', '.join(map(str, set_exprs))}"
+        )
+
+    def _membership(self, new_problem: Problem, set_expr: FNode, element: FNode) -> FNode:
+        """element in set_expr, for a nested set expression."""
+        elements_type = self._elements_type(set_expr)
+        if elements_type.is_int_type():
+            if element.is_int_constant():
+                obj = self._to_element_object(new_problem, elements_type, element)
+                return self._get_element_membership_expr(set_expr, ObjectExp(obj), new_problem)
+            # A non-constant integer element: a disjunction over its possible values
+            assert isinstance(elements_type, _IntType)
+            lower, upper = elements_type.lower_bound, elements_type.upper_bound
+            assert lower is not None and upper is not None
+            return Or(
+                And(
+                    Equals(element, Int(v)),
+                    self._get_element_membership_expr(
+                        set_expr,
+                        ObjectExp(self._to_element_object(new_problem, elements_type, v)),
+                        new_problem,
+                    ),
+                )
+                for v in range(lower, upper + 1)
+            ).simplify()
+        return self._get_element_membership_expr(set_expr, element, new_problem)
+
     def _transform_subseteq(self, new_problem: Problem, node: FNode) -> FNode:
         """
         Transform: S1 subseteq S2
@@ -387,22 +421,7 @@ class SetFluentsRemover(engines.engine.Engine, CompilerMixin):
         set_expr_1 = node.args[0]
         set_expr_2 = node.args[1]
 
-        def get_elements_type(set_expr: FNode):
-            if set_expr.is_fluent_exp() or set_expr.is_set_constant():
-                set_type = set_expr.type
-                assert isinstance(set_type, _SetType)
-                return set_type.elements_type
-            if (
-                set_expr.is_set_union()
-                or set_expr.is_set_intersect()
-                or set_expr.is_set_difference()
-            ):
-                return get_elements_type(set_expr.arg(0))
-            raise UPProblemDefinitionError(
-                f"Unsupported set expression in subseteq: {set_expr}"
-            )
-
-        elements_type = get_elements_type(set_expr_1)
+        elements_type = self._elements_type(set_expr_1, set_expr_2)
         clauses = []
         for element in self._enumerate_elements(new_problem, elements_type):
             element_exp = ObjectExp(element)
@@ -429,12 +448,22 @@ class SetFluentsRemover(engines.engine.Engine, CompilerMixin):
         assert isinstance(set_type1, _SetType) and isinstance(set_type2, _SetType), (
             "Both arguments must be sets"
         )
-        assert set1.is_fluent_exp() or set1.is_constant(), (
-            "Set expression must be a fluent or a constant"
-        )
-        assert set2.is_fluent_exp() or set2.is_constant(), (
-            "Set expression must be a fluent or a constant"
-        )
+        if not (
+            (set1.is_fluent_exp() or set1.is_constant())
+            and (set2.is_fluent_exp() or set2.is_constant())
+        ):
+            # Nested set expressions: no element is in both sets
+            elements_type = self._elements_type(set1, set2)
+            clauses = [
+                Not(
+                    And(
+                        self._get_element_membership_expr(set1, ObjectExp(o), new_problem),
+                        self._get_element_membership_expr(set2, ObjectExp(o), new_problem),
+                    )
+                ).simplify()
+                for o in self._enumerate_elements(new_problem, elements_type)
+            ]
+            return And(clauses).simplify() if clauses else TRUE()
 
         elements_type = (
             set_type1.elements_type if set1.is_fluent_exp() else set_type2.elements_type
@@ -514,7 +543,7 @@ class SetFluentsRemover(engines.engine.Engine, CompilerMixin):
             base, added = set_expr.args
             if not (added.is_constant() or added.is_parameter_exp()):
                 raise NotImplementedError(
-                    f"The element of {set_expr} inside a cardinality must be a constant or a parameter."
+                    f"The element of {set_expr} inside a nested set expression must be a constant or a parameter."
                 )
             element = elem_expr
             if elem_expr.is_object_exp():
@@ -552,7 +581,7 @@ class SetFluentsRemover(engines.engine.Engine, CompilerMixin):
             )
 
         raise NotImplementedError(
-            f"Cardinality with encoding 'count' does not support set expression: {set_expr}"
+            f"Unsupported set expression: {set_expr}"
         )
 
     def _transform_cardinality(
@@ -895,6 +924,18 @@ class SetFluentsRemover(engines.engine.Engine, CompilerMixin):
                 member2 = new_problem.fluent(fluent2_name)(elem_exp, *fluent2_args)
                 clauses.append(Iff(member1, member2))
 
+            return And(clauses).simplify() if clauses else TRUE()
+
+        # Equality of nested set expressions: same membership for every element
+        elif left.type.is_set_type():
+            elements_type = self._elements_type(left, right)
+            clauses = [
+                Iff(
+                    self._get_element_membership_expr(left, ObjectExp(o), new_problem),
+                    self._get_element_membership_expr(right, ObjectExp(o), new_problem),
+                ).simplify()
+                for o in self._enumerate_elements(new_problem, elements_type)
+            ]
             return And(clauses).simplify() if clauses else TRUE()
 
         # No sets equality
