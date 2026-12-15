@@ -120,10 +120,6 @@ class PuzznicDomain(Domain):
             q = Variable('q', Pattern)
             return Not(Exists(patterned(q)[r][c], q))
 
-        def free(r, c):
-            q = Variable('q', Pattern)
-            return Not(Exists(patterned(q)[r][c], q))
-
         falling_flag = Fluent('falling_flag', DerivedBoolType())
         matching_flag = Fluent('matching_flag', DerivedBoolType())
         problem.add_fluent(falling_flag, default_initial_value=False)
@@ -134,12 +130,11 @@ class PuzznicDomain(Domain):
         axiom_falling.set_head(falling_flag)
         i = Variable('i', IntType(1, rows - 1))
         j = Variable('j', IntType(0, columns - 1))
-        q = Variable('q', Pattern)
         axiom_falling.add_body_condition(Exists(
             And(
                 Not(free(i - 1, j)),
                 free(i, j)
-            ), i, j, q)
+            ), i, j)
         )
         problem.add_axiom(axiom_falling)
 
