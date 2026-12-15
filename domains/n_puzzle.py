@@ -168,36 +168,28 @@ class NPuzzleDomain(Domain):
         # --- Actions ---
         # The tile t moves into the empty cell next to it
         move_up = InstantaneousAction('move_up', r=IntType(0, n - 1), c=IntType(0, n - 1), t=IntType(1, l))
-        c = move_up.parameter('c')
-        r = move_up.parameter('r')
-        t = move_up.parameter('t')
+        c, r, t = move_up.parameters
         move_up.add_precondition(Equals(board[r - 1][c], 0))
         move_up.add_precondition(Equals(board[r][c], t))
         move_up.add_effect(board[r - 1][c], t)
         move_up.add_effect(board[r][c], 0)
 
         move_down = InstantaneousAction('move_down', r=IntType(0, n - 1), c=IntType(0, n - 1), t=IntType(1, l))
-        c = move_down.parameter('c')
-        r = move_down.parameter('r')
-        t = move_down.parameter('t')
+        c, r, t = move_down.parameters
         move_down.add_precondition(Equals(board[r + 1][c], 0))
         move_down.add_precondition(Equals(board[r][c], t))
         move_down.add_effect(board[r + 1][c], t)
         move_down.add_effect(board[r][c], 0)
 
         move_left = InstantaneousAction('move_left', r=IntType(0, n - 1), c=IntType(0, n - 1), t=IntType(1, l))
-        c = move_left.parameter('c')
-        r = move_left.parameter('r')
-        t = move_left.parameter('t')
+        c, r, t = move_left.parameters
         move_left.add_precondition(Equals(board[r][c - 1], 0))
         move_left.add_precondition(Equals(board[r][c], t))
         move_left.add_effect(board[r][c - 1], t)
         move_left.add_effect(board[r][c], 0)
 
         move_right = InstantaneousAction('move_right', r=IntType(0, n - 1), c=IntType(0, n - 1), t=IntType(1, l))
-        c = move_right.parameter('c')
-        r = move_right.parameter('r')
-        t = move_right.parameter('t')
+        c, r, t = move_right.parameters
         move_right.add_precondition(Equals(board[r][c + 1], 0))
         move_right.add_precondition(Equals(board[r][c], t))
         move_right.add_effect(board[r][c + 1], t)
