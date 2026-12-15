@@ -175,7 +175,7 @@ class NPuzzleDomain(Domain):
         move_up.add_effect(board[r][c], 0)
 
         move_down = InstantaneousAction('move_down', r=IntType(0, n - 1), c=IntType(0, n - 1), t=IntType(1, l))
-        r, c, t= move_down.parameters
+        r, c, t = move_down.parameters
         move_down.add_precondition(Equals(board[r + 1][c], 0))
         move_down.add_precondition(Equals(board[r][c], t))
         move_down.add_effect(board[r + 1][c], t)
