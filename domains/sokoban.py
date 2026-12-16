@@ -139,8 +139,7 @@ class SokobanDomain(Domain):
 
         # --- Actions ---
         move_right = InstantaneousAction('move_right', r=IntType(0, rows - 1), c=IntType(0, columns - 1))
-        r = move_right.parameter('r')
-        c = move_right.parameter('c')
+        r, c = move_right.parameters
         move_right.add_precondition(grid(player)[r][c])
         move_right.add_precondition(Not(grid(player)[r][c + 1]))
         move_right.add_precondition(Not(grid(box)[r][c + 1]))
@@ -148,8 +147,7 @@ class SokobanDomain(Domain):
         move_right.add_effect(grid(player)[r][c], False)
 
         move_left = InstantaneousAction('move_left', r=IntType(0, rows - 1), c=IntType(0, columns - 1))
-        r = move_left.parameter('r')
-        c = move_left.parameter('c')
+        r, c = move_left.parameters
         move_left.add_precondition(grid(player)[r][c])
         move_left.add_precondition(Not(grid(player)[r][c - 1]))
         move_left.add_precondition(Not(grid(box)[r][c - 1]))
@@ -157,8 +155,7 @@ class SokobanDomain(Domain):
         move_left.add_effect(grid(player)[r][c], False)
 
         move_up = InstantaneousAction('move_up', r=IntType(0, rows - 1), c=IntType(0, columns - 1))
-        r = move_up.parameter('r')
-        c = move_up.parameter('c')
+        r, c = move_up.parameters
         move_up.add_precondition(grid(player)[r][c])
         move_up.add_precondition(Not(grid(player)[r - 1][c]))
         move_up.add_precondition(Not(grid(box)[r - 1][c]))
@@ -166,8 +163,7 @@ class SokobanDomain(Domain):
         move_up.add_effect(grid(player)[r][c], False)
 
         move_down = InstantaneousAction('move_down', r=IntType(0, rows - 1), c=IntType(0, columns - 1))
-        r = move_down.parameter('r')
-        c = move_down.parameter('c')
+        r, c = move_down.parameters
         move_down.add_precondition(grid(player)[r][c])
         move_down.add_precondition(Not(grid(player)[r + 1][c]))
         move_down.add_precondition(Not(grid(box)[r + 1][c]))
@@ -175,8 +171,7 @@ class SokobanDomain(Domain):
         move_down.add_effect(grid(player)[r][c], False)
 
         push_box_right = InstantaneousAction('push_box_right', r=IntType(0, rows - 1), c=IntType(0, columns - 1))
-        r = push_box_right.parameter('r')
-        c = push_box_right.parameter('c')
+        r, c = push_box_right.parameters
         push_box_right.add_precondition(grid(player)[r][c])
         push_box_right.add_precondition(grid(box)[r][c + 1])
         push_box_right.add_precondition(Not(grid(player)[r][c + 2]))
@@ -187,8 +182,7 @@ class SokobanDomain(Domain):
         push_box_right.add_effect(grid(box)[r][c + 1], False)
 
         push_box_left = InstantaneousAction('push_box_left', r=IntType(0, rows - 1), c=IntType(0, columns - 1))
-        r = push_box_left.parameter('r')
-        c = push_box_left.parameter('c')
+        r, c = push_box_left.parameters
         push_box_left.add_precondition(grid(player)[r][c])
         push_box_left.add_precondition(grid(box)[r][c - 1])
         push_box_left.add_precondition(Not(grid(player)[r][c - 2]))
@@ -199,8 +193,7 @@ class SokobanDomain(Domain):
         push_box_left.add_effect(grid(box)[r][c - 1], False)
 
         push_box_up = InstantaneousAction('push_box_up', r=IntType(0, rows - 1), c=IntType(0, columns - 1))
-        r = push_box_up.parameter('r')
-        c = push_box_up.parameter('c')
+        r, c = push_box_up.parameters
         push_box_up.add_precondition(grid(player)[r][c])
         push_box_up.add_precondition(grid(box)[r - 1][c])
         push_box_up.add_precondition(Not(grid(player)[r - 2][c]))
@@ -211,8 +204,7 @@ class SokobanDomain(Domain):
         push_box_up.add_effect(grid(box)[r - 1][c], False)
 
         push_box_down = InstantaneousAction('push_box_down', r=IntType(0, rows - 1), c=IntType(0, columns - 1))
-        r = push_box_down.parameter('r')
-        c = push_box_down.parameter('c')
+        r, c = push_box_down.parameters
         push_box_down.add_precondition(grid(player)[r][c])
         push_box_down.add_precondition(grid(box)[r + 1][c])
         push_box_down.add_precondition(Not(grid(player)[r + 2][c]))

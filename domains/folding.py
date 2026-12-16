@@ -203,7 +203,7 @@ class FoldingDomain(Domain):
             tx, ty = box(k - 1)
             for d in range(4):
                 step = InstantaneousAction(f'place_{k}_{d}', x=tx, y=ty)
-                x, y = step.parameter('x'), step.parameter('y')
+                x, y = step.parameters
                 near_start(step, x, y, k - 1)
                 nx, ny = x + DR[d], y + DC[d]
                 step.add_precondition(placing[k])

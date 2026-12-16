@@ -175,9 +175,7 @@ class PlottingDomain(Domain):
         # --- Actions ---
         shoot_partial_row = InstantaneousAction('shoot_partial_row', p=Colour, r=IntType(0, rows - 1),
                                                 l=IntType(0, columns - 2))
-        p = shoot_partial_row.parameter('p')
-        r = shoot_partial_row.parameter('r')
-        l = shoot_partial_row.parameter('l')
+        p, r, l = shoot_partial_row.parameters
 
         shoot_partial_row.add_precondition(Not(Equals(p, null)))
         shoot_partial_row.add_precondition(Not(Equals(p, wildcard)))
@@ -198,9 +196,7 @@ class PlottingDomain(Domain):
 
         shoot_column = InstantaneousAction('shoot_column', p=Colour, c=IntType(0, columns - 1),
                                            l=IntType(0, rows-1))
-        p = shoot_column.parameter('p')
-        c = shoot_column.parameter('c')
-        l = shoot_column.parameter('l')
+        p, c, l = shoot_column.parameters
         shoot_column.add_precondition(Not(Equals(p, null)))
         shoot_column.add_precondition(Not(Equals(p, wildcard)))
         shoot_column.add_precondition(Or(Equals(hand, p), Equals(hand, wildcard)))
@@ -218,9 +214,7 @@ class PlottingDomain(Domain):
 
         shoot_row_and_column = InstantaneousAction('shoot_row_and_column', p=Colour, r=IntType(0, rows - 2),
                                                    l=IntType(1, rows - 1))
-        p = shoot_row_and_column.parameter('p')
-        r = shoot_row_and_column.parameter('r')
-        l = shoot_row_and_column.parameter('l')
+        p, r, l = shoot_row_and_column.parameters
         shoot_row_and_column.add_precondition(GT(l, r))
         shoot_row_and_column.add_precondition(Not(Equals(p, null)))
         shoot_row_and_column.add_precondition(Not(Equals(p, wildcard)))
@@ -250,8 +244,7 @@ class PlottingDomain(Domain):
 
 
         shoot_only_full_row = InstantaneousAction('shoot_only_full_row', p=Colour, r=IntType(0, rows - 1))
-        p = shoot_only_full_row.parameter('p')
-        r = shoot_only_full_row.parameter('r')
+        p, r = shoot_only_full_row.parameters
         shoot_only_full_row.add_precondition(Not(Equals(p, null)))
         shoot_only_full_row.add_precondition(Not(Equals(p, wildcard)))
         shoot_only_full_row.add_precondition(Or(Equals(hand, p), Equals(hand, wildcard)))

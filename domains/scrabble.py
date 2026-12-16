@@ -153,8 +153,7 @@ class ScrabbleDomain(Domain):
                 place_word_h = InstantaneousAction(f'place_word_h_{word}_{'_'.join(map(str, letter_indices))}',
                                                    r=IntType(0, board_size-1),
                                                    c=IntType(0, board_size-n_letters))
-                r = place_word_h.parameter('r')
-                c = place_word_h.parameter('c')
+                r, c = place_word_h.parameters
                 # either the hand is full or the bag exhausted
                 place_word_h.add_precondition(Or(hand_full, bag_exhausted))
                 # the previous cell should be empty or edge
@@ -201,8 +200,7 @@ class ScrabbleDomain(Domain):
                 place_word_v = InstantaneousAction(f'place_word_v_{word}_{'_'.join(map(str, letter_indices))}',
                                                    r=IntType(0, board_size - n_letters),
                                                    c=IntType(0, board_size - 1))
-                r = place_word_v.parameter('r')
-                c = place_word_v.parameter('c')
+                r, c = place_word_v.parameters
                 # either the hand is full or the bag exhausted
                 place_word_v.add_precondition(Or(hand_full, bag_exhausted))
                 # the previous cell should be empty or edge

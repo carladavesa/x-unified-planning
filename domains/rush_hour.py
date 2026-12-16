@@ -86,7 +86,7 @@ class RushHourDomain(Domain):
 
         # --- Actions ---
         move_car_right = InstantaneousAction('move_car_right', v=Vehicle, r=IntType(0, rows - 1), c=IntType(0, columns - 1))
-        v, r, c = move_car_right.parameter('v'), move_car_right.parameter('r'), move_car_right.parameter('c')
+        v, r, c = move_car_right.parameters
         move_car_right.add_precondition(Not(Equals(v, none)))
         move_car_right.add_precondition(is_car(v))
         move_car_right.add_precondition(And(Equals(occupied[r][c], v), Equals(occupied[r][c + 1], v)))
@@ -95,7 +95,7 @@ class RushHourDomain(Domain):
         move_car_right.add_effect(occupied[r][c + 2], v)
 
         move_car_left = InstantaneousAction('move_car_left', v=Vehicle, r=IntType(0, rows - 1), c=IntType(0, columns - 1))
-        v, r, c = move_car_left.parameter('v'), move_car_left.parameter('r'), move_car_left.parameter('c')
+        v, r, c = move_car_left.parameters
         move_car_left.add_precondition(Not(Equals(v, none)))
         move_car_left.add_precondition(is_car(v))
         move_car_left.add_precondition(And(Equals(occupied[r][c], v), Equals(occupied[r][c + 1], v)))
@@ -104,7 +104,7 @@ class RushHourDomain(Domain):
         move_car_left.add_effect(occupied[r][c + 1], none)
 
         move_car_up = InstantaneousAction('move_car_up', v=Vehicle, r=IntType(0, rows - 1), c=IntType(0, columns - 1))
-        v, r, c = move_car_up.parameter('v'), move_car_up.parameter('r'), move_car_up.parameter('c')
+        v, r, c = move_car_up.parameters
         move_car_up.add_precondition(Not(Equals(v, none)))
         move_car_up.add_precondition(is_car(v))
         move_car_up.add_precondition(And(Equals(occupied[r][c], v), Equals(occupied[r + 1][c], v)))
@@ -113,7 +113,7 @@ class RushHourDomain(Domain):
         move_car_up.add_effect(occupied[r + 1][c], none)
 
         move_car_down = InstantaneousAction('move_car_down', v=Vehicle, r=IntType(0, rows - 1), c=IntType(0, columns - 1))
-        v, r, c = move_car_down.parameter('v'), move_car_down.parameter('r'), move_car_down.parameter('c')
+        v, r, c = move_car_down.parameters
         move_car_down.add_precondition(Not(Equals(v, none)))
         move_car_down.add_precondition(is_car(v))
         move_car_down.add_precondition(And(Equals(occupied[r][c], v), Equals(occupied[r + 1][c], v)))
@@ -122,7 +122,7 @@ class RushHourDomain(Domain):
         move_car_down.add_effect(occupied[r + 2][c], v)
 
         move_truck_right = InstantaneousAction('move_truck_right', v=Vehicle, r=IntType(0, rows - 1), c=IntType(0, columns - 1))
-        v, r, c = move_truck_right.parameter('v'), move_truck_right.parameter('r'), move_truck_right.parameter('c')
+        v, r, c = move_truck_right.parameters
         move_truck_right.add_precondition(Not(Equals(v, none)))
         move_truck_right.add_precondition(is_truck(v))
         move_truck_right.add_precondition(And(Equals(occupied[r][c], v), Equals(occupied[r][c + 1], v), Equals(occupied[r][c + 2], v)))
@@ -131,7 +131,7 @@ class RushHourDomain(Domain):
         move_truck_right.add_effect(occupied[r][c + 3], v)
 
         move_truck_left = InstantaneousAction('move_truck_left', v=Vehicle, r=IntType(0, rows - 1), c=IntType(0, columns - 1))
-        v, r, c = move_truck_left.parameter('v'), move_truck_left.parameter('r'), move_truck_left.parameter('c')
+        v, r, c = move_truck_left.parameters
         move_truck_left.add_precondition(Not(Equals(v, none)))
         move_truck_left.add_precondition(is_truck(v))
         move_truck_left.add_precondition(And(Equals(occupied[r][c], v), Equals(occupied[r][c + 1], v), Equals(occupied[r][c + 2], v)))
@@ -140,7 +140,7 @@ class RushHourDomain(Domain):
         move_truck_left.add_effect(occupied[r][c - 1], v)
 
         move_truck_up = InstantaneousAction('move_truck_up', v=Vehicle, r=IntType(0, rows - 1), c=IntType(0, columns - 1))
-        v, r, c = move_truck_up.parameter('v'), move_truck_up.parameter('r'), move_truck_up.parameter('c')
+        v, r, c = move_truck_up.parameters
         move_truck_up.add_precondition(Not(Equals(v, none)))
         move_truck_up.add_precondition(is_truck(v))
         move_truck_up.add_precondition(And(Equals(occupied[r][c], v), Equals(occupied[r + 1][c], v), Equals(occupied[r + 2][c], v)))
@@ -149,7 +149,7 @@ class RushHourDomain(Domain):
         move_truck_up.add_effect(occupied[r - 1][c], v)
 
         move_truck_down = InstantaneousAction('move_truck_down', v=Vehicle, r=IntType(0, rows - 1), c=IntType(0, columns - 1))
-        v, r, c = move_truck_down.parameter('v'), move_truck_down.parameter('r'), move_truck_down.parameter('c')
+        v, r, c = move_truck_down.parameters
         move_truck_down.add_precondition(Not(Equals(v, none)))
         move_truck_down.add_precondition(is_truck(v))
         move_truck_down.add_precondition(And(Equals(occupied[r][c], v), Equals(occupied[r + 1][c], v), Equals(occupied[r + 2][c], v)))
@@ -158,7 +158,7 @@ class RushHourDomain(Domain):
         move_truck_down.add_effect(occupied[r + 3][c], v)
 
         move_quad_right = InstantaneousAction('move_quad_right', v=Vehicle, r=IntType(0, rows - 1), c=IntType(0, columns - 1))
-        v, r, c = move_quad_right.parameter('v'), move_quad_right.parameter('r'), move_quad_right.parameter('c')
+        v, r, c = move_quad_right.parameters
         move_quad_right.add_precondition(Not(Equals(v, none)))
         move_quad_right.add_precondition(And(Not(is_truck(v)), Not(is_car(v))))
         move_quad_right.add_precondition(And(Equals(occupied[r][c], v), Equals(occupied[r][c + 1], v), Equals(occupied[r + 1][c], v), Equals(occupied[r + 1][c + 1], v)))
@@ -170,7 +170,7 @@ class RushHourDomain(Domain):
         move_quad_right.add_effect(occupied[r + 1][c + 2], v)
 
         move_quad_left = InstantaneousAction('move_quad_left', v=Vehicle, r=IntType(0, rows - 1), c=IntType(0, columns - 1))
-        v, r, c = move_quad_left.parameter('v'), move_quad_left.parameter('r'), move_quad_left.parameter('c')
+        v, r, c = move_quad_left.parameters
         move_quad_left.add_precondition(Not(Equals(v, none)))
         move_quad_left.add_precondition(And(Not(is_truck(v)), Not(is_car(v))))
         move_quad_left.add_precondition(And(Equals(occupied[r][c], v), Equals(occupied[r][c + 1], v), Equals(occupied[r + 1][c], v), Equals(occupied[r + 1][c + 1], v)))
@@ -182,7 +182,7 @@ class RushHourDomain(Domain):
         move_quad_left.add_effect(occupied[r + 1][c - 1], v)
 
         move_quad_up = InstantaneousAction('move_quad_up', v=Vehicle, r=IntType(0, rows - 1), c=IntType(0, columns - 1))
-        v, r, c = move_quad_up.parameter('v'), move_quad_up.parameter('r'), move_quad_up.parameter('c')
+        v, r, c = move_quad_up.parameters
         move_quad_up.add_precondition(Not(Equals(v, none)))
         move_quad_up.add_precondition(And(Not(is_truck(v)), Not(is_car(v))))
         move_quad_up.add_precondition(And(Equals(occupied[r][c], v), Equals(occupied[r][c + 1], v), Equals(occupied[r + 1][c], v), Equals(occupied[r + 1][c + 1], v)))
@@ -194,7 +194,7 @@ class RushHourDomain(Domain):
         move_quad_up.add_effect(occupied[r - 1][c + 1], v)
 
         move_quad_down = InstantaneousAction('move_quad_down', v=Vehicle, r=IntType(0, rows - 1), c=IntType(0, columns - 1))
-        v, r, c = move_quad_down.parameter('v'), move_quad_down.parameter('r'), move_quad_down.parameter('c')
+        v, r, c = move_quad_down.parameters
         move_quad_down.add_precondition(Not(Equals(v, none)))
         move_quad_down.add_precondition(And(Not(is_truck(v)), Not(is_car(v))))
         move_quad_down.add_precondition(And(Equals(occupied[r][c], v), Equals(occupied[r][c + 1], v), Equals(occupied[r + 1][c], v), Equals(occupied[r + 1][c + 1], v)))

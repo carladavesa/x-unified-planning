@@ -216,8 +216,7 @@ class SlitherlinkDomain(Domain):
                         action = InstantaneousAction(name, r=IntType(0, rows), c=IntType(0, cols - 1), k1=IntType(1, 4), k2=IntType(1, 4))
                     else:
                         action = InstantaneousAction(name, r=IntType(0, rows - 1), c=IntType(0, cols), k1=IntType(1, 4), k2=IntType(1, 4))
-                    r, c = action.parameter("r"), action.parameter("c")
-                    k1, k2 = action.parameter("k1"), action.parameter("k2")
+                    r, c, k1, k2 = action.parameters
                     if horizontal:
                         edge, n1, n2 = h_edge[r][c], node_degree[r][c], node_degree[r][c + 1]
                         c1, c2 = cell_capacity[r][c + 1], cell_capacity[r + 1][c + 1]

@@ -159,8 +159,7 @@ class StorytellersDomain(Domain):
 
         # --- Actions ---
         entertain = InstantaneousAction('entertain', st=Storyteller, a=Audience)
-        st = entertain.parameter('st')
-        a = entertain.parameter('a')
+        st, a = entertain.parameters
         entertain.add_effect(heard(a), SetUnion(heard(a), known(st)))
         storytellers_problem.add_action(entertain)
 

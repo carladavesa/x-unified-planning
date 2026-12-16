@@ -158,7 +158,7 @@ class PuzznicDomain(Domain):
         # --- Actions ---
         move_block_right = InstantaneousAction('move_block_right', p=Pattern,
                                                r=IntType(0, rows - 1), c=IntType(0, columns - 1))
-        p, r, c = move_block_right.parameter('p'), move_block_right.parameter('r'), move_block_right.parameter('c')
+        p, r, c = move_block_right.parameters
         move_block_right.add_precondition(Not(falling_flag))
         move_block_right.add_precondition(Not(matching_flag))
         move_block_right.add_precondition(patterned(p)[r][c])
@@ -168,7 +168,7 @@ class PuzznicDomain(Domain):
 
         move_block_left = InstantaneousAction('move_block_left', p=Pattern,
                                               r=IntType(0, rows - 1), c=IntType(0, columns - 1))
-        p, r, c = move_block_left.parameter('p'), move_block_left.parameter('r'), move_block_left.parameter('c')
+        p, r, c = move_block_left.parameters
         move_block_left.add_precondition(Not(falling_flag))
         move_block_left.add_precondition(Not(matching_flag))
         move_block_left.add_precondition(patterned(p)[r][c])
@@ -178,7 +178,7 @@ class PuzznicDomain(Domain):
 
         fall_block = InstantaneousAction('fall_block', p=Pattern,
                                          r=IntType(0, rows - 2), c=IntType(0, columns - 1))
-        p, r, c = fall_block.parameter('p'), fall_block.parameter('r'), fall_block.parameter('c')
+        p, r, c = fall_block.parameters
         fall_block.add_precondition(falling_flag)
         fall_block.add_precondition(patterned(p)[r][c])
         fall_block.add_precondition(free(r + 1, c))
