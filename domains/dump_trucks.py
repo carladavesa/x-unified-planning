@@ -89,8 +89,6 @@ class DumpTrucksDomain(Domain):
         package_in = Fluent('package_in', SetType(Package), t=Truck)     # packages in a truck
         connects = Fluent('connects', SetType(Location), l=Location)  # locations connected from a location
 
-        em = problem.environment.expression_manager
-
         problem.add_fluent(truck_at, default_initial_value=l1)
         problem.add_fluent(package_at, default_initial_value=set())
         problem.add_fluent(package_in, default_initial_value=set())
@@ -104,17 +102,13 @@ class DumpTrucksDomain(Domain):
 
         # --- Actions ---
         move_truck = InstantaneousAction('move_truck', t=Truck, lfrom=Location, lto=Location)
-        t = move_truck.parameter('t')
-        lfrom = move_truck.parameter('lfrom')
-        lto = move_truck.parameter('lto')
+        t, lfrom, lto = move_truck.parameters
         move_truck.add_precondition(SetMember(connects(lfrom), lto))
         move_truck.add_precondition(Equals(truck_at(t), lfrom))
         move_truck.add_effect(truck_at(t), lto)
 
         load_truck = InstantaneousAction('load_truck', p=Package, t=Truck, l=Location)
-        p = load_truck.parameter('p')
-        t = load_truck.parameter('t')
-        l = load_truck.parameter('l')
+        p, t, l = load_truck.parameters
         load_truck.add_precondition(Equals(l, truck_at(t)))
         load_truck.add_precondition(SetMember(package_at(l), p))
         load_truck.add_precondition(LT(SetCardinality(package_in(t)), 6))
@@ -122,8 +116,7 @@ class DumpTrucksDomain(Domain):
         load_truck.add_effect(package_in(t), SetAdd(package_in(t), p))
 
         unload_truck = InstantaneousAction('unload_truck', t=Truck, l=Location)
-        t = unload_truck.parameter('t')
-        l = unload_truck.parameter('l')
+        t, l = unload_truck.parameters
         unload_truck.add_precondition(Equals(l, truck_at(t)))
         unload_truck.add_effect(package_at(l), SetUnion(package_at(l), package_in(t)))
         unload_truck.add_effect(package_in(t), set())

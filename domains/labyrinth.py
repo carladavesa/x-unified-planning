@@ -188,16 +188,13 @@ class LabyrinthDomain(Domain):
                 card_object = problem.object(f'card_{str(initial_cards[r][c])}')
                 problem.set_initial_value(card_at(card_object)[r][c], True)
                 for i in paths[r][c]:
-                    problem.set_initial_value(connections(card_object, eval(i)), True)
+                    problem.set_initial_value(connections(card_object, problem.object(i)), True)
 
         # ---------------------------------------- ACTIONS ----------------------------------------
 
         # move robot upwards
         move_north = InstantaneousAction('move_north', x1=Card, x2=Card, r=IntType(0, n - 1), c=IntType(0, n - 1))
-        x1 = move_north.parameter('x1')
-        x2 = move_north.parameter('x2')
-        r = move_north.parameter('r')
-        c = move_north.parameter('c')
+        x1, x2, r, c = move_north.parameters
         move_north.add_precondition(robot_at(x1))
         move_north.add_precondition(card_at(x1)[r][c])
         move_north.add_precondition(connections(x1, N))
@@ -209,10 +206,7 @@ class LabyrinthDomain(Domain):
 
         # move robot downwards
         move_south = InstantaneousAction('move_south', x1=Card, x2=Card, r=IntType(0, n - 1), c=IntType(0, n - 1))
-        x1 = move_south.parameter('x1')
-        x2 = move_south.parameter('x2')
-        r = move_south.parameter('r')
-        c = move_south.parameter('c')
+        x1, x2, r, c = move_south.parameters
         move_south.add_precondition(robot_at(x1))
         move_south.add_precondition(card_at(x1)[r][c])
         move_south.add_precondition(connections(x1, S))
@@ -224,10 +218,7 @@ class LabyrinthDomain(Domain):
 
         # move robot to the right
         move_east = InstantaneousAction('move_east', x1=Card, x2=Card, r=IntType(0, n - 1), c=IntType(0, n - 1))
-        x1 = move_east.parameter('x1')
-        x2 = move_east.parameter('x2')
-        r = move_east.parameter('r')
-        c = move_east.parameter('c')
+        x1, x2, r, c = move_east.parameters
         move_east.add_precondition(robot_at(x1))
         move_east.add_precondition(card_at(x1)[r][c])
         move_east.add_precondition(connections(x1, E))
@@ -239,10 +230,7 @@ class LabyrinthDomain(Domain):
 
         # move robot to the left
         move_west = InstantaneousAction('move_west', x1=Card, x2=Card, r=IntType(0, n - 1), c=IntType(0, n - 1))
-        x1 = move_west.parameter('x1')
-        x2 = move_west.parameter('x2')
-        r = move_west.parameter('r')
-        c = move_west.parameter('c')
+        x1, x2, r, c = move_west.parameters
         move_west.add_precondition(robot_at(x1))
         move_west.add_precondition(card_at(x1)[r][c])
         move_west.add_precondition(connections(x1, W))
