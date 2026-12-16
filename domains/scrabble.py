@@ -140,6 +140,7 @@ class ScrabbleDomain(Domain):
         actions_for_cost = [pick_letter]
         for i, word in enumerate(dictionary_words):
             n_letters = len(word)
+            word_name = ''.join(letter.name for letter in word)
             # We find the bag indices for each letter
             indices = []
             for j in range(n_letters):
@@ -150,7 +151,7 @@ class ScrabbleDomain(Domain):
                 if len(set(letter_indices)) < n_letters:
                     continue
 
-                place_word_h = InstantaneousAction(f'place_word_h_{word}_{'_'.join(map(str, letter_indices))}',
+                place_word_h = InstantaneousAction(f'place_word_h_{word_name}_{'_'.join(map(str, letter_indices))}',
                                                    r=IntType(0, board_size-1),
                                                    c=IntType(0, board_size-n_letters))
                 r, c = place_word_h.parameters
@@ -197,7 +198,7 @@ class ScrabbleDomain(Domain):
                 actions_for_cost.append(place_word_h)
 
 
-                place_word_v = InstantaneousAction(f'place_word_v_{word}_{'_'.join(map(str, letter_indices))}',
+                place_word_v = InstantaneousAction(f'place_word_v_{word_name}_{'_'.join(map(str, letter_indices))}',
                                                    r=IntType(0, board_size - n_letters),
                                                    c=IntType(0, board_size - 1))
                 r, c = place_word_v.parameters
