@@ -176,7 +176,7 @@ class FoldingDomain(Domain):
         for k in range(1, nodes):
             tx, ty = box(k)
             step = InstantaneousAction(f'free_{k}', x=tx, y=ty)
-            x, y = step.parameter('x'), step.parameter('y')
+            x, y = step.parameters
             near_start(step, x, y, k)
             step.add_precondition(freeing[k])
             step.add_precondition(at[k][x][y])

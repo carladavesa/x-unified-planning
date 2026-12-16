@@ -128,21 +128,21 @@ class StorytellersDomain(Domain):
         st4 = Object('st4', Storyteller)
         st5 = Object('st5', Storyteller)
 
-        Audience = UserType('Audiences')
+        Audience = UserType('Audience')
         a1 = Object('a1', Audience)
         a2 = Object('a2', Audience)
 
         storytellers_problem.add_objects([a1, a2, st1, st2, st3, st4, st5])
 
         objects = []
-        Stories = UserType('Stories')
+        Story = UserType('Story')
         for i in range(n_stories):
-            objects.append(Object(f's{i + 1}', Stories))
+            objects.append(Object(f's{i + 1}', Story))
         storytellers_problem.add_objects(objects)
 
-        known = Fluent('known', SetType(Stories), st=Storyteller)
-        heard = Fluent('heard', SetType(Stories), a=Audience)
-        story_set = Fluent('story_set', SetType(Stories))
+        known = Fluent('known', SetType(Story), st=Storyteller)
+        heard = Fluent('heard', SetType(Story), a=Audience)
+        story_set = Fluent('story_set', SetType(Story))
 
         storytellers_problem.add_fluent(known, default_initial_value=set())
         storytellers_problem.add_fluent(heard, default_initial_value=set())
@@ -175,7 +175,7 @@ class StorytellersDomain(Domain):
 
         if self._goal_variant == "saturation":
             # All stories have been heard by at least one audience.
-            a_stories = Variable('a_stories', Stories)
+            a_stories = Variable('a_stories', Story)
             storytellers_problem.add_goal(Forall(
                 Or(SetMember(heard(a1), a_stories), SetMember(heard(a2), a_stories)),
                 a_stories
